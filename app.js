@@ -1,0 +1,310 @@
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), done = $("done");
+  var nameIn = $("name"), courseIn = $("course"), phoneIn = $("phone");
+  var list = $("course-list"), combo = $("combo"), chosen = $("chosen");
+  var submitBtn = $("submit"), formErr = $("form-err");
+  var PLACEHOLDER = "your dream course";
+  var NOT_SURE = window.COURSE_GROUPS[0].courses[0];
+
+  $("year").textContent = new Date().getFullYear();
+  if (!window.SHEET_URL) $("demo").hidden = false;
+
+  // Flat list of every course with its faculty
+  var ALL = [];
+  window.COURSE_GROUPS.forEach(function (g) {
+    g.courses.forEach(function (c) { ALL.push({ course: c, faculty: g.faculty }); });
+  });
+  var selected = null;   // {course, faculty} once picked
+  var active = -1;       // keyboard-highlighted option index
+  var shown = [];        // options currently in the list
+
+  function setSentence(text) {
+    chosen.textContent = text || PLACEHOLDER;
+    chosen.classList.toggle("empty", !text);
+    chosen.classList.remove("pop");
+    void chosen.offsetWidth;
+    if (text) chosen.classList.add("pop");
+  }
+  setSentence("");
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function highlight(text, q) {
+    if (!q) return escapeHtml(text);
+    var i = text.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return escapeHtml(text);
+    return escapeHtml(text.slice(0, i)) + "<mark>" + escapeHtml(text.slice(i, i + q.length)) + "</mark>" + escapeHtml(text.slice(i + q.length));
+  }
+
+  function render() {
+    var q = courseIn.value.trim();
+    if (selected && q === selected.course) q = "";   // show the full list when reopening
+    var lower = q.toLowerCase();
+    shown = ALL.filter(function (o) {
+      return !lower || o.course.toLowerCase().indexOf(lower) >= 0 || o.faculty.toLowerCase().indexOf(lower) >= 0;
+    });
+    if (lower && shown.every(function (o) { return o.course !== NOT_SURE; })) {
+      shown.push(ALL[0]);   // "not sure" always reachable
+    }
+    var html = "", lastFaculty = null;
+    if (!shown.length) html = '<div class="none">No course matches that.</div>';
+    shown.forEach(function (o, i) {
+      if (o.faculty !== lastFaculty) {
+        if (lastFaculty !== null) html += "</div>";
+        html += '<div role="group" aria-label="' + escapeHtml(o.faculty) + '"><p class="group-name" aria-hidden="true">' + escapeHtml(o.faculty) + "</p>";
+        lastFaculty = o.faculty;
+      }
+      var isChosen = selected && selected.course === o.course;
+      html += '<div class="opt' + (isChosen ? " chosen" : "") + '" role="option" id="opt-' + i + '" data-i="' + i + '" aria-selected="false">' + highlight(o.course, q) + "</div>";
+    });
+    if (lastFaculty !== null) html += "</div>";
+    list.innerHTML = html;
+    active = -1;
+    courseIn.removeAttribute("aria-activedescendant");
+  }
+
+  function open() {
+    if (!list.hidden) return;
+    render();
+    list.hidden = false;
+    combo.classList.add("open");
+    courseIn.setAttribute("aria-expanded", "true");
+  }
+  function close() {
+    list.hidden = true;
+    combo.classList.remove("open");
+    courseIn.setAttribute("aria-expanded", "false");
+    courseIn.removeAttribute("aria-activedescendant");
+  }
+  function move(step) {
+    if (!shown.length) return;
+    var opts = list.querySelectorAll(".opt");
+    if (active >= 0) opts[active].setAttribute("aria-selected", "false");
+    active = (active + step + shown.length) % shown.length;
+    var el = opts[active];
+    el.setAttribute("aria-selected", "true");
+    el.scrollIntoView({ block: "nearest" });
+    courseIn.setAttribute("aria-activedescendant", el.id);
+  }
+  function choose(i) {
+    selected = shown[i];
+    courseIn.value = selected.course;
+    setSentence(selected.course === NOT_SURE ? "something great" : selected.course);
+    clearError(courseIn, "course-err");
+    close();
+  }
+
+  courseIn.addEventListener("focus", open);
+  courseIn.addEventListener("click", open);
+  courseIn.addEventListener("input", function () {
+    if (selected && courseIn.value !== selected.course) { selected = null; setSentence(""); }
+    if (list.hidden) open(); else render();
+  });
+  courseIn.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); open(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); open(); move(-1); }
+    else if (e.key === "Enter" && !list.hidden) {
+      e.preventDefault();
+      if (active >= 0) choose(active);
+      else if (shown.length === 1 || (shown.length === 2 && shown[1].course === NOT_SURE)) choose(0);
+    }
+    else if (e.key === "Escape") { close(); }
+    else if (e.key === "Tab") { close(); }
+  });
+  // mousedown (not click) so the input keeps focus until we choose
+  list.addEventListener("mousedown", function (e) {
+    var opt = e.target.closest(".opt");
+    e.preventDefault();
+    if (opt) choose(Number(opt.dataset.i));
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!combo.contains(e.target)) close();
+  });
+
+  // Validation
+  function showError(input, errId, msg) {
+    var p = $(errId);
+    p.textContent = msg;
+    p.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+  }
+  function clearError(input, errId) {
+    $(errId).hidden = true;
+    input.removeAttribute("aria-invalid");
+  }
+
+  // Returns {local: "08031234567", whatsapp: "2348031234567"} or null
+  function parsePhone(raw) {
+    var d = raw.replace(/[^\d+]/g, "").replace(/^\+/, "");
+    if (/^234\d{10}$/.test(d)) d = d.slice(3);
+    else if (/^0\d{10}$/.test(d)) d = d.slice(1);
+    if (!/^[789][01]\d{8}$/.test(d)) return null;
+    return { local: "0" + d, whatsapp: "234" + d };
+  }
+
+  nameIn.addEventListener("input", function () { clearError(nameIn, "name-err"); });
+  phoneIn.addEventListener("input", function () { clearError(phoneIn, "phone-err"); });
+
+  function validate() {
+    var ok = true, first = null;
+    var name = nameIn.value.trim().replace(/\s+/g, " ");
+    if (name.split(" ").length < 2 || name.length < 4) {
+      showError(nameIn, "name-err", "Enter your first name and surname.");
+      ok = false; first = first || nameIn;
+    }
+    if (!selected) {
+      showError(courseIn, "course-err", "Pick a course from the list.");
+      ok = false; first = first || courseIn;
+    }
+    var phone = parsePhone(phoneIn.value);
+    if (!phone) {
+      showError(phoneIn, "phone-err", "Enter an 11-digit Nigerian number, like 0803 123 4567.");
+      ok = false; first = first || phoneIn;
+    }
+    if (first) first.focus();
+    return ok ? { name: name, course: selected.course, faculty: selected.faculty, phone: phone } : null;
+  }
+
+  function send(data) {
+    var body = new URLSearchParams({
+      name: data.name,
+      course: data.course,
+      faculty: data.faculty,
+      phone: data.phone.local,
+      whatsapp: data.phone.whatsapp,
+      website: $("website").value
+    });
+    if (!window.SHEET_URL) {
+      // Demo mode: keep a copy in this browser only
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          var saved = JSON.parse(localStorage.getItem("educonsult-demo") || "[]");
+          saved.push({ date: new Date().toISOString(), name: data.name, course: data.course, phone: data.phone.local });
+          localStorage.setItem("educonsult-demo", JSON.stringify(saved));
+          resolve();
+        }, 700);
+      });
+    }
+    return fetch(window.SHEET_URL, { method: "POST", body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.error || "rejected"); });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    formErr.hidden = true;
+    var data = validate();
+    if (!data) return;
+    submitBtn.disabled = true;
+    submitBtn.classList.add("busy");
+    submitBtn.querySelector(".cta-text").textContent = "Registering…";
+    send(data).then(function () {
+      $("done-name").textContent = data.name.split(" ")[0];
+      $("done-course").textContent = data.course === NOT_SURE ? "getting help choosing a course" : data.course;
+      $("done-phone").textContent = data.phone.local.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3");
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    }).catch(function () {
+      formErr.textContent = "Your registration didn't go through. Check your internet connection and press Register again.";
+      formErr.hidden = false;
+    }).finally(function () {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("busy");
+      submitBtn.querySelector(".cta-text").textContent = "Register";
+    });
+  });
+
+  // ---------- Page extras: course count, cycling headline, faculty shelf, reveals ----------
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var realCourses = ALL.length - 1;
+  $("course-count").textContent = (Math.floor(realCourses / 10) * 10) + "+";
+
+  var words = ["Medicine", "Law", "Nursing", "Pharmacy", "Accounting", "Architecture", "Engineering", "Economics", "Dentistry"];
+  var cycle = $("cycle"), wi = 0;
+  if (!reduceMotion) {
+    setInterval(function () {
+      cycle.classList.add("out");
+      setTimeout(function () {
+        wi = (wi + 1) % words.length;
+        cycle.textContent = words[wi];
+        cycle.classList.remove("out");
+        cycle.classList.add("in");
+        void cycle.offsetWidth;
+        cycle.classList.remove("in");
+      }, 450);
+    }, 2600);
+  }
+
+  var shelf = $("shelf");
+  window.COURSE_GROUPS.slice(1).forEach(function (g) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "book reveal";
+    b.style.setProperty("--c", g.color);
+    b.innerHTML =
+      '<span class="book-name">' + escapeHtml(g.faculty) + "</span>" +
+      '<span class="book-count">' + g.courses.length + " courses</span>" +
+      '<span class="book-eg">' + escapeHtml(g.courses.slice(0, 3).join(", ")) + " and more</span>";
+    b.setAttribute("aria-label", g.faculty + ", " + g.courses.length + " courses. Pick from these.");
+    b.addEventListener("click", function () {
+      selected = null;
+      setSentence("");
+      courseIn.value = g.faculty;
+      $("register").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      setTimeout(function () { courseIn.focus({ preventScroll: true }); }, reduceMotion ? 0 : 650);
+    });
+    shelf.appendChild(b);
+  });
+
+  // Tilt the books toward the pointer (mouse only, so phones scroll freely)
+  if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    shelf.addEventListener("pointermove", function (e) {
+      var b = e.target.closest(".book");
+      if (!b) return;
+      var r = b.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      b.style.setProperty("--ry", (x * 14).toFixed(2) + "deg");
+      b.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+    });
+    shelf.addEventListener("pointerout", function (e) {
+      var b = e.target.closest(".book");
+      if (b && !b.contains(e.relatedTarget)) { b.style.removeProperty("--rx"); b.style.removeProperty("--ry"); }
+    });
+  }
+
+  document.querySelectorAll(".section-head, .reg-copy").forEach(function (el) { el.classList.add("reveal"); });
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var t = en.target;
+          t.classList.add("in");
+          io.unobserve(t);
+          setTimeout(function () { t.style.transitionDelay = ""; }, 1000);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(function (el, i) {
+      el.style.transitionDelay = el.classList.contains("book") ? (i % 4) * 60 + "ms" : "0ms";
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+  }
+
+  $("again").addEventListener("click", function () {
+    form.reset();
+    selected = null;
+    setSentence("");
+    done.hidden = true;
+    form.hidden = false;
+    nameIn.focus();
+  });
+})();

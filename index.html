@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Register | Wardwise EduConsult</title>
+  <meta name="description" content="Tell Wardwise EduConsult the university course you want to study, and get guidance on WhatsApp.">
+  <meta name="theme-color" content="#F4F7F2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div class="atmo" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="Wardwise EduConsult, back to top">
+      <span class="mark" aria-hidden="true">W</span>
+      <span>Wardwise <span class="brand-sub">EduConsult</span></span>
+    </a>
+    <a class="bar-cta" href="#register">Register</a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" class="hero-title">
+          <span class="hero-line">I want to study</span>
+          <span class="cycle-wrap"><span class="cycle" id="cycle">Medicine</span></span>
+        </h1>
+        <p class="lede">Tell us the course you want. We'll guide you on WhatsApp: the subjects you need, cut-off marks and the universities that offer it.</p>
+        <div class="hero-actions">
+          <a class="cta" href="#register">Register free</a>
+          <p class="hero-note"><strong id="course-count">300+</strong> courses from UNILAG, OAU, LASU, LASUSTECH and more</p>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#faculties" aria-label="See all faculties">
+        <span class="cue-dot" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <section class="faculties" id="faculties" aria-labelledby="fac-title">
+      <div class="section-head">
+        <h2 id="fac-title">Every faculty, every course</h2>
+        <p>Tap a faculty to pick from its courses.</p>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <div class="section-head">
+        <h2 id="steps-title">How it works</h2>
+      </div>
+      <ol class="stack">
+        <li class="card" style="--i:0">
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Register in a minute</h3>
+          <p>Your name, the course you want and your WhatsApp number. That's all.</p>
+        </li>
+        <li class="card" style="--i:1">
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Get your course guide on WhatsApp</h3>
+          <p>An adviser sends the JAMB subjects, O'level requirements and typical cut-off marks for your course.</p>
+        </li>
+        <li class="card" style="--i:2">
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Apply with confidence</h3>
+          <p>We help you choose the right universities and get ready for JAMB and Post-UTME.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="register" id="register" aria-labelledby="reg-title">
+      <div class="reg-copy">
+        <h2 id="reg-title" class="reg-title">
+          I want to study
+          <span class="blank empty" id="chosen" aria-live="polite">your dream course</span>
+        </h2>
+        <p class="reg-lede">Free to register. No app to install. We use your details only to guide you on your course, and we never share them.</p>
+      </div>
+
+      <div class="paper">
+        <div class="panel">
+          <form id="form" novalidate>
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="e.g. Tolu Adebayo" maxlength="80" required aria-describedby="name-err">
+              <p class="err" id="name-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="course">Course you want to study</label>
+              <div class="combo" id="combo">
+                <input id="course" name="course" type="text" role="combobox" autocomplete="off"
+                  aria-autocomplete="list" aria-expanded="false" aria-controls="course-list"
+                  placeholder="Type to search, e.g. Law" required aria-describedby="course-hint course-err">
+                <svg class="chev" aria-hidden="true" viewBox="0 0 20 20"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="list" id="course-list" role="listbox" aria-label="Courses" hidden></div>
+              </div>
+              <p class="hint" id="course-hint">Pick one from the list. Not sure? Choose "I'm not sure yet".</p>
+              <p class="err" id="course-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number (WhatsApp)</label>
+              <div class="phone">
+                <span class="cc" aria-hidden="true">+234</span>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="0803 123 4567" maxlength="16" required aria-describedby="phone-err">
+              </div>
+              <p class="err" id="phone-err" hidden></p>
+            </div>
+
+            <div class="trap" aria-hidden="true">
+              <label for="website">Leave this empty</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button class="cta cta-full" id="submit" type="submit">
+              <span class="cta-text">Register</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+            <p class="form-err" id="form-err" role="alert" hidden></p>
+          </form>
+
+          <div class="done" id="done" hidden tabindex="-1">
+            <div class="tick" aria-hidden="true">
+              <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>You're registered, <span id="done-name"></span></h3>
+            <p>We've saved your interest in <strong id="done-course"></strong>. Look out for a WhatsApp message from Wardwise EduConsult on <strong id="done-phone"></strong>.</p>
+            <button class="ghost" id="again" type="button">Register someone else</button>
+          </div>
+
+          <p class="demo" id="demo" hidden>Demo mode: not connected to Google Sheets yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© <span id="year"></span> Wardwise EduConsult</footer>
+
+  <script src="config.js"></script>
+  <script src="courses.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="scene.js"></script>
+</body>
+</html>
