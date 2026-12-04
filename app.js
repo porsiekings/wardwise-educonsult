@@ -210,7 +210,9 @@
       $("done-phone").textContent = data.phone.local.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3");
       form.hidden = true;
       done.hidden = false;
-      done.focus();
+      done.focus({ preventScroll: true });
+      $("register").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      setTimeout(function () { window.dispatchEvent(new Event("educonsult:registered")); }, reduceMotion ? 0 : 500);
     }).catch(function () {
       formErr.textContent = "Your registration didn't go through. Check your internet connection and press Register again.";
       formErr.hidden = false;
@@ -279,7 +281,60 @@
     });
   }
 
-  document.querySelectorAll(".section-head, .reg-copy").forEach(function (el) { el.classList.add("reveal"); });
+  $("faculty-count").textContent = window.COURSE_GROUPS.length - 1;
+
+  // Course ribbon: two rows of course names drifting in opposite directions
+  (function () {
+    var pool = [];
+    window.COURSE_GROUPS.slice(1).forEach(function (g) {
+      g.courses.slice(0, 6).forEach(function (c) { pool.push({ c: c, color: g.color }); });
+    });
+    var seed = 3;
+    pool.sort(function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - 0.5; });
+    function fill(el, items) {
+      var html = items.map(function (o) {
+        return '<span class="chip" style="--c:' + o.color + '"><i></i>' + escapeHtml(o.c) + "</span>";
+      }).join("");
+      el.innerHTML = html + html;   // doubled so the loop is seamless
+    }
+    var half = Math.ceil(pool.length / 2);
+    fill($("ribbon-1"), pool.slice(0, half));
+    fill($("ribbon-2"), pool.slice(half));
+  })();
+
+  // Phones: the faculty carousel turns in 3D as you swipe
+  var phoneShelf = window.matchMedia("(max-width: 699px)");
+  function turnShelf() {
+    if (!phoneShelf.matches || reduceMotion) return;
+    var mid = shelf.getBoundingClientRect().left + shelf.clientWidth / 2;
+    shelf.querySelectorAll(".book").forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      var off = Math.max(-1.5, Math.min(1.5, (r.left + r.width / 2 - mid) / r.width));
+      b.style.setProperty("--ry", (-off * 26).toFixed(2) + "deg");
+      b.style.setProperty("--sc", (1 - Math.min(1, Math.abs(off)) * 0.1).toFixed(3));
+    });
+  }
+  shelf.addEventListener("scroll", function () { requestAnimationFrame(turnShelf); }, { passive: true });
+  window.addEventListener("resize", turnShelf);
+  turnShelf();
+
+  // Steps: earlier cards shrink and dim a little as the next one slides over them
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  function settleCards() {
+    if (reduceMotion) return;
+    cards.forEach(function (c, i) {
+      var next = cards[i + 1];
+      if (!next) return;
+      var r = c.getBoundingClientRect(), n = next.getBoundingClientRect();
+      var cover = Math.max(0, Math.min(1, 1 - (n.top - r.top) / r.height));
+      c.style.setProperty("--s", (1 - cover * 0.06).toFixed(3));
+      c.style.setProperty("--b", (1 - cover * 0.08).toFixed(3));
+    });
+  }
+  window.addEventListener("scroll", function () { requestAnimationFrame(settleCards); }, { passive: true });
+  settleCards();
+
+  document.querySelectorAll(".section-head, .reg-title, .reg-lede").forEach(function (el) { el.classList.add("reveal"); });
   if ("IntersectionObserver" in window && !reduceMotion) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
