@@ -98,12 +98,33 @@
     setSentence(selected.course === NOT_SURE ? "something great" : selected.course);
     clearError(courseIn, "course-err");
     close();
+    showJamb();
+  }
+
+  // Usual JAMB subjects for the chosen course
+  var jambBox = $("jamb");
+  function jambList() {
+    return selected && selected.course !== NOT_SURE ? window.jambFor(selected.course, selected.faculty) : undefined;
+  }
+  function showJamb() {
+    if (!selected || selected.course === NOT_SURE) { jambBox.hidden = true; jambBox.innerHTML = ""; return; }
+    var subs = jambList();
+    var html = '<p class="jamb-title">Usual JAMB subjects for <strong>' + escapeHtml(selected.course) + "</strong></p>";
+    if (subs) {
+      html += '<ul class="jamb-list"><li class="jamb-fixed"><span>Use of English</span><small>Always required</small></li>' +
+        subs.map(function (s) { return "<li><span>" + escapeHtml(s) + "</span></li>"; }).join("") + "</ul>" +
+        '<p class="jamb-note">Universities can differ slightly, so check the JAMB brochure for your chosen school. Your adviser will confirm it with you on WhatsApp.</p>';
+    } else {
+      html += '<p class="jamb-note">This one depends on the university. Your adviser will confirm the right subjects with you on WhatsApp.</p>';
+    }
+    jambBox.innerHTML = html;
+    jambBox.hidden = false;
   }
 
   courseIn.addEventListener("focus", open);
   courseIn.addEventListener("click", open);
   courseIn.addEventListener("input", function () {
-    if (selected && courseIn.value !== selected.course) { selected = null; setSentence(""); }
+    if (selected && courseIn.value !== selected.course) { selected = null; setSentence(""); showJamb(); }
     if (list.hidden) open(); else render();
   });
   courseIn.addEventListener("keydown", function (e) {
@@ -208,6 +229,9 @@
       $("done-name").textContent = data.name.split(" ")[0];
       $("done-course").textContent = data.course === NOT_SURE ? "getting help choosing a course" : data.course;
       $("done-phone").textContent = data.phone.local.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3");
+      var subs = jambList();
+      $("done-jamb").hidden = !subs;
+      if (subs) $("done-jamb").textContent = "Usual JAMB subjects: Use of English, " + subs.join(", ") + ".";
       form.hidden = true;
       done.hidden = false;
       done.focus({ preventScroll: true });
@@ -258,6 +282,7 @@
     b.addEventListener("click", function () {
       selected = null;
       setSentence("");
+      showJamb();
       courseIn.value = g.faculty;
       $("register").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       setTimeout(function () { courseIn.focus({ preventScroll: true }); }, reduceMotion ? 0 : 650);
@@ -358,6 +383,7 @@
     form.reset();
     selected = null;
     setSentence("");
+    showJamb();
     done.hidden = true;
     form.hidden = false;
     nameIn.focus();
