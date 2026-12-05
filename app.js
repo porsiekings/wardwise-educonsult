@@ -189,7 +189,8 @@
       ok = false; first = first || phoneIn;
     }
     if (first) first.focus();
-    return ok ? { name: name, course: selected.course, faculty: selected.faculty, phone: phone } : null;
+    var subs = ok ? jambList() : null;
+    return ok ? { name: name, course: selected.course, faculty: selected.faculty, phone: phone, jamb: subs ? "Use of English, " + subs.join(", ") : "" } : null;
   }
 
   function send(data) {
@@ -199,6 +200,7 @@
       faculty: data.faculty,
       phone: data.phone.local,
       whatsapp: data.phone.whatsapp,
+      jamb: data.jamb,
       website: $("website").value
     });
     if (!window.SHEET_URL) {
@@ -232,6 +234,9 @@
       var subs = jambList();
       $("done-jamb").hidden = !subs;
       if (subs) $("done-jamb").textContent = "Usual JAMB subjects: Use of English, " + subs.join(", ") + ".";
+      var hello = "Hello Wardwise EduConsult, I'm " + data.name + ". I just registered to study " +
+        (data.course === NOT_SURE ? "at university, but I'm not sure which course yet" : data.course) + ". I'd like your guidance.";
+      $("chat").href = "https://wa.me/" + (window.BUSINESS_WHATSAPP || "2347069134053") + "?text=" + encodeURIComponent(hello);
       form.hidden = true;
       done.hidden = false;
       done.focus({ preventScroll: true });
