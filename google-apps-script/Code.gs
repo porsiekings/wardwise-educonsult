@@ -3,11 +3,11 @@
 // Paste this whole file into Extensions > Apps Script (see README.md).
 
 var SHEET_NAME = "Registrations";
-var HEADERS = ["Date", "Full name", "Course", "Faculty", "Phone", "WhatsApp number", "Message sent?", "JAMB subjects", "Send WhatsApp"];
+var HEADERS = ["Date", "Full name", "Course", "Faculty", "Phone", "WhatsApp number", "Message sent?", "JAMB subjects", "Send WhatsApp", "School"];
 
-// The message the student receives. {name}, {course} and {jamb} are filled in for each person.
+// The message the student receives. {name}, {course}, {school} and {jamb} are filled in for each person.
 var MESSAGE =
-  "Hello {name}, thank you for registering with Wardwise EduConsult to study {course}.\n\n" +
+  "Hello {name}, thank you for registering with Wardwise EduConsult to study {course}{school}.\n\n" +
   "{jamb}" +
   "We'll guide you on cut-off marks and the universities that offer your course. Reply here with any questions.\n\n" +
   "Reply STOP if you don't want more messages.";
@@ -23,6 +23,7 @@ function doPost(e) {
     var course = clean(p.course, 120);
     var faculty = clean(p.faculty, 80);
     var jamb = clean(p.jamb, 300);
+    var school = clean(p.school, 120);
     var phone = String(p.phone || "").replace(/\D/g, "");
     var whatsapp = String(p.whatsapp || "").replace(/\D/g, "");
 
@@ -31,8 +32,8 @@ function doPost(e) {
     }
 
     var sheet = getSheet();
-    sheet.appendRow([new Date(), name, course, faculty, "'" + phone, "'" + whatsapp, "No", jamb, ""]);
-    var link = SpreadsheetApp.newRichTextValue().setText("Send WhatsApp").setLinkUrl(whatsappLink(whatsapp, name, course, jamb)).build();
+    sheet.appendRow([new Date(), name, course, faculty, "'" + phone, "'" + whatsapp, "No", jamb, "", school]);
+    var link = SpreadsheetApp.newRichTextValue().setText("Send WhatsApp").setLinkUrl(whatsappLink(whatsapp, name, course, jamb, school)).build();
     sheet.getRange(sheet.getLastRow(), 9).setRichTextValue(link);
     return reply({ ok: true });
   } catch (err) {
@@ -46,11 +47,13 @@ function doGet() {
   return reply({ ok: true, message: "Wardwise EduConsult registration is running." });
 }
 
-function whatsappLink(whatsapp, name, course, jamb) {
+function whatsappLink(whatsapp, name, course, jamb, school) {
+  var sch = String(school || "").replace(/^'/, "");
   var first = String(name).replace(/^'/, "").split(" ")[0];
   var text = MESSAGE
     .replace("{name}", first)
     .replace("{course}", String(course).replace(/^'/, ""))
+    .replace("{school}", sch && sch !== "Not sure yet" ? " at " + sch : "")
     .replace("{jamb}", jamb ? "Usual JAMB subjects: " + String(jamb).replace(/^'/, "") + ".\n\n" : "");
   return "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(text);
 }

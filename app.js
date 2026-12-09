@@ -178,6 +178,114 @@
     if (!combo.contains(e.target)) close();
   });
 
+  // ---------- School picker: same look and keys as the course picker ----------
+  var schoolIn = $("school"), schoolList = $("school-list"), schoolCombo = $("school-combo");
+  var SCHOOLS = [];
+  window.SCHOOL_GROUPS.forEach(function (g) {
+    g.schools.forEach(function (s) {
+      SCHOOLS.push({ name: s[0], short: s[1], place: s[2], type: g.type, key: norm(s[0]), nshort: norm(s[1]),
+        words: " " + (s[0] + " " + s[2]).toLowerCase().replace(/[^a-z0-9]+/g, " ") });
+    });
+  });
+  var NO_SCHOOL = SCHOOLS[0];
+  var school = null, sActive = -1, sShown = [];
+
+  function schoolMatch(o, nq, wq) {
+    // 0 = best match, 1 = normal match, -1 = no match. Matches start at the beginning of a word.
+    if (!nq) return 1;
+    if (o.nshort === nq || o.key.indexOf(nq) === 0) return 0;
+    var each = wq.split(" ").every(function (w) { return o.words.indexOf(" " + w) >= 0; });
+    return o.words.indexOf(" " + wq) >= 0 || each || (nq.length > 2 && o.nshort && o.nshort.indexOf(nq) === 0) ? 1 : -1;
+  }
+  function renderSchools() {
+    var q = schoolIn.value.trim();
+    if (school && q === school.name) q = "";
+    var nq = norm(q), best = [], rest = [];
+    var wq = q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    SCHOOLS.forEach(function (o) {
+      var m = o === NO_SCHOOL ? (nq ? -1 : 1) : schoolMatch(o, nq, wq);
+      if (m === 0) best.push({ o: o, group: "Best match" });
+      else if (m === 1) rest.push({ o: o, group: o.type });
+    });
+    sShown = best.concat(rest);
+    if (nq) sShown.push({ o: NO_SCHOOL, group: NO_SCHOOL.type });
+    var typed = q.replace(/\s+/g, " ").trim();
+    if (typed.length >= 3 && !SCHOOLS.some(function (o) { return o.key === nq || o.nshort === nq; })) {
+      sShown.push({ o: { name: typed, short: "", place: "", type: "Other", custom: true }, group: "Not on the list?" });
+    }
+    var html = "", last = null;
+    sShown.forEach(function (it, i) {
+      var o = it.o;
+      if (it.group !== last) {
+        if (last !== null) html += "</div>";
+        html += '<div role="group" aria-label="' + escapeHtml(it.group) + '"><p class="group-name" aria-hidden="true">' + escapeHtml(it.group) + "</p>";
+        last = it.group;
+      }
+      var label = o.custom ? 'Use “' + escapeHtml(o.name) + '” as my school' : highlight(o.name, q);
+      var meta = o.custom ? "" : [o.short, o.place].filter(Boolean).map(escapeHtml).join(" · ");
+      html += '<div class="opt' + (school && school.name === o.name ? " chosen" : "") + (o.custom ? " opt-custom" : "") +
+        '" role="option" id="sopt-' + i + '" data-i="' + i + '" aria-selected="false">' + label +
+        (meta ? '<small class="opt-meta">' + meta + "</small>" : "") + "</div>";
+    });
+    if (last !== null) html += "</div>";
+    schoolList.innerHTML = html;
+    sActive = -1;
+    schoolIn.removeAttribute("aria-activedescendant");
+  }
+  function openSchools() {
+    if (!schoolList.hidden) return;
+    renderSchools();
+    schoolList.hidden = false;
+    schoolCombo.classList.add("open");
+    schoolIn.setAttribute("aria-expanded", "true");
+  }
+  function closeSchools() {
+    schoolList.hidden = true;
+    schoolCombo.classList.remove("open");
+    schoolIn.setAttribute("aria-expanded", "false");
+    schoolIn.removeAttribute("aria-activedescendant");
+  }
+  function moveSchool(step) {
+    if (!sShown.length) return;
+    var opts = schoolList.querySelectorAll(".opt");
+    if (sActive >= 0) opts[sActive].setAttribute("aria-selected", "false");
+    sActive = (sActive + step + sShown.length) % sShown.length;
+    var el = opts[sActive];
+    el.setAttribute("aria-selected", "true");
+    el.scrollIntoView({ block: "nearest" });
+    schoolIn.setAttribute("aria-activedescendant", el.id);
+  }
+  function chooseSchool(i) {
+    school = sShown[i].o;
+    schoolIn.value = school.name;
+    clearError(schoolIn, "school-err");
+    closeSchools();
+  }
+  schoolIn.addEventListener("focus", openSchools);
+  schoolIn.addEventListener("click", openSchools);
+  schoolIn.addEventListener("input", function () {
+    if (school && schoolIn.value !== school.name) school = null;
+    if (schoolList.hidden) openSchools(); else renderSchools();
+  });
+  schoolIn.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); openSchools(); moveSchool(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); openSchools(); moveSchool(-1); }
+    else if (e.key === "Enter" && !schoolList.hidden) {
+      e.preventDefault();
+      if (sActive >= 0) chooseSchool(sActive);
+      else if (sShown.length && sShown[0].group === "Best match" && (sShown.length < 2 || sShown[1].group !== "Best match")) chooseSchool(0);
+    }
+    else if (e.key === "Escape" || e.key === "Tab") { closeSchools(); }
+  });
+  schoolList.addEventListener("mousedown", function (e) {
+    var opt = e.target.closest(".opt");
+    e.preventDefault();
+    if (opt) chooseSchool(Number(opt.dataset.i));
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!schoolCombo.contains(e.target)) closeSchools();
+  });
+
   // Validation
   function showError(input, errId, msg) {
     var p = $(errId);
@@ -213,6 +321,10 @@
       showError(courseIn, "course-err", "Pick a course from the list.");
       ok = false; first = first || courseIn;
     }
+    if (!school) {
+      showError(schoolIn, "school-err", "Pick a school from the list. Not sure? Choose \"I'm not sure yet\".");
+      ok = false; first = first || schoolIn;
+    }
     var phone = parsePhone(phoneIn.value);
     if (!phone) {
       showError(phoneIn, "phone-err", "Enter an 11-digit Nigerian number, like 0803 123 4567.");
@@ -220,7 +332,7 @@
     }
     if (first) first.focus();
     var subs = ok ? jambList() : null;
-    return ok ? { name: name, course: selected.course, faculty: selected.faculty, phone: phone, jamb: subs ? "Use of English, " + subs.join(", ") : "" } : null;
+    return ok ? { name: name, course: selected.course, faculty: selected.faculty, school: school === NO_SCHOOL ? "Not sure yet" : school.name, phone: phone, jamb: subs ? "Use of English, " + subs.join(", ") : "" } : null;
   }
 
   function send(data) {
@@ -228,6 +340,7 @@
       name: data.name,
       course: data.course,
       faculty: data.faculty,
+      school: data.school,
       phone: data.phone.local,
       whatsapp: data.phone.whatsapp,
       jamb: data.jamb,
@@ -238,7 +351,7 @@
       return new Promise(function (resolve) {
         setTimeout(function () {
           var saved = JSON.parse(localStorage.getItem("educonsult-demo") || "[]");
-          saved.push({ date: new Date().toISOString(), name: data.name, course: data.course, phone: data.phone.local });
+          saved.push({ date: new Date().toISOString(), name: data.name, course: data.course, school: data.school, phone: data.phone.local });
           localStorage.setItem("educonsult-demo", JSON.stringify(saved));
           resolve();
         }, 700);
@@ -261,11 +374,15 @@
       $("done-name").textContent = data.name.split(" ")[0];
       $("done-course").textContent = data.course === NOT_SURE ? "getting help choosing a course" : data.course;
       $("done-phone").textContent = data.phone.local.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3");
+      var knowsSchool = data.school !== "Not sure yet";
+      $("done-school-wrap").hidden = !knowsSchool;
+      $("done-school").textContent = knowsSchool ? data.school : "";
       var subs = jambList();
       $("done-jamb").hidden = !subs;
       if (subs) $("done-jamb").textContent = "Usual JAMB subjects: Use of English, " + subs.join(", ") + ".";
       var hello = "Hello Wardwise EduConsult, I'm " + data.name + ". I just registered to study " +
-        (data.course === NOT_SURE ? "at university, but I'm not sure which course yet" : data.course) + ". I'd like your guidance.";
+        (data.course === NOT_SURE ? "at university, but I'm not sure which course yet" : data.course) +
+        (knowsSchool ? " at " + data.school : "") + ". I'd like your guidance.";
       $("chat").href = "https://wa.me/" + (window.BUSINESS_WHATSAPP || "2347069134053") + "?text=" + encodeURIComponent(hello);
       form.hidden = true;
       done.hidden = false;
@@ -485,6 +602,7 @@
   $("again").addEventListener("click", function () {
     form.reset();
     selected = null;
+    school = null;
     setSentence("");
     showJamb();
     done.hidden = true;

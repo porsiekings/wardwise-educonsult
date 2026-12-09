@@ -708,6 +708,7 @@ input[aria-invalid="true"] { border-color: var(--error); }
 
 /* Course picker: "use what I typed" */
 .opt-custom { font-weight: 700; color: var(--leaf); }
+.opt-meta { display: block; margin-top: 2px; font-size: .8125rem; font-weight: 400; color: var(--muted); }
 
 /* ---------- Reveal on scroll ---------- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s var(--ease); }
