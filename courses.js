@@ -32,7 +32,7 @@ window.COURSE_GROUPS = [
       "Gas Engineering", "Biomedical Engineering", "Systems Engineering",
       "Metallurgical and Materials Engineering", "Materials Science and Engineering", "Mining Engineering",
       "Agricultural Engineering", "Agricultural and Biosystems Engineering", "Aerospace Engineering",
-      "Automotive Engineering", "Mechatronics Engineering", "Marine Engineering", "Naval Architecture",
+      "Automotive Engineering", "Mechatronics Engineering", "Marine Engineering", "Naval Architecture", "Artificial Intelligence Engineering", "Robotics Engineering", "Aeronautical Engineering",
       "Industrial and Production Engineering", "Production Engineering", "Environmental Engineering",
       "Water Resources and Environmental Engineering", "Polymer and Textile Engineering",
       "Wood Products Engineering", "Food Engineering"
@@ -42,7 +42,7 @@ window.COURSE_GROUPS = [
     faculty: "Computing and Technology",
     color: "#2F6FDB",
     courses: [
-      "Computer Science", "Software Engineering", "Cyber Security", "Information Technology",
+      "Computer Science", "Software Engineering", "Cybersecurity", "Information Technology",
       "Information Systems", "Information and Communication Technology", "Data Science",
       "Artificial Intelligence", "Computer Science with Economics", "Computer Science with Mathematics",
       "Computer Information Systems"
@@ -152,3 +152,42 @@ window.COURSE_GROUPS = [
     ]
   }
 ];
+
+// Other words students type for a course (lowercase, no spaces), so search still finds it.
+window.COURSE_ALIASES = {
+  "Cybersecurity": ["cybersecurity", "cyber", "security", "ethicalhacking", "hacking"],
+  "Artificial Intelligence": ["ai", "artificialintelligence", "machinelearning", "ml"],
+  "Artificial Intelligence Engineering": ["ai", "aiengineering", "artificialintelligence", "machinelearning", "ml"],
+  "Robotics Engineering": ["robot", "robotics", "automation"],
+  "Data Science": ["data", "analytics", "dataanalysis"],
+  "Computer Science": ["cs", "compsci", "coding", "programming", "tech"],
+  "Software Engineering": ["coding", "programming", "softwaredev", "developer"],
+  "Information Technology": ["it", "ict"],
+  "Medicine and Surgery": ["mbbs", "medicine", "doctor", "medical"],
+  "Nursing Science": ["nurse", "nursing", "bnsc"],
+  "Pharmacy": ["pharm", "pharmd", "pharmacist"],
+  "Dentistry": ["dental", "dentist", "bds"],
+  "Medical Laboratory Science": ["mls", "medlab", "lab"],
+  "Law": ["lawyer", "llb", "legal"],
+  "Mass Communication": ["masscomm", "masscom", "journalism", "media"],
+  "Accounting": ["accountancy", "accountant"],
+  "Electrical and Electronics Engineering": ["eee", "electrical", "electronics"],
+  "Mechanical Engineering": ["mech"],
+  "Petroleum and Gas Engineering": ["petroleum", "oilandgas"],
+  "Aeronautical Engineering": ["aero", "aviation", "aircraft"],
+  "Architecture": ["architect"],
+  "Economics": ["econs", "econ"],
+  "Political Science": ["polsci", "politics"],
+  "International Relations": ["ir", "diplomacy"],
+  "Business Administration": ["bizadmin", "businessadmin", "business"],
+  "Psychology": ["psych"],
+  "Microbiology": ["micro"],
+  "Biochemistry": ["biochem"],
+  "Physiotherapy": ["physio"],
+  "Radiography and Radiation Science": ["radiography", "xray"],
+  "Veterinary Medicine": ["vet", "dvm"],
+  "Theatre Arts": ["drama", "acting"],
+  "Fine and Applied Arts": ["art", "arts", "design"],
+  "Estate Management": ["realestate", "estate"],
+  "Guidance and Counselling": ["counselling", "counseling"]
+};

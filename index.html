@@ -3,24 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Register | Wardwise EduConsult</title>
-  <meta name="description" content="Tell Wardwise EduConsult the university course you want to study, and get guidance on WhatsApp.">
+  <title>JAMB Course Guide | Wardwise EduConsult by Echelon CBT Center</title>
+  <meta name="description" content="Free help for JAMB UTME candidates: pick your university course, see the usual JAMB subjects, and get guidance on WhatsApp. An initiative of Echelon CBT Center.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23123B34'/%3E%3Cg fill='none' stroke='%238FB8AA' stroke-width='2'%3E%3Ccircle cx='11' cy='15' r='3.2'/%3E%3Ccircle cx='17.7' cy='15' r='3.2'/%3E%3Ccircle cx='31' cy='15' r='3.2'/%3E%3Ccircle cx='17.7' cy='25' r='3.2'/%3E%3Ccircle cx='24.3' cy='25' r='3.2'/%3E%3Ccircle cx='31' cy='25' r='3.2'/%3E%3C/g%3E%3Cg fill='%23F3C94B'%3E%3Ccircle cx='24.3' cy='15' r='3.6'/%3E%3Ccircle cx='11' cy='25' r='3.6'/%3E%3C/g%3E%3C/svg%3E">
   <meta name="theme-color" content="#F4F7F2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="atmo" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
+  <p class="strip">Free guidance for JAMB UTME candidates, from <strong>Echelon CBT Center</strong></p>
+
   <header class="bar">
-    <a class="brand" href="#top" aria-label="Wardwise EduConsult, back to top">
-      <span class="mark" aria-hidden="true">W</span>
-      <span>Wardwise <span class="brand-sub">EduConsult</span></span>
+    <a class="brand" href="#top" aria-label="Wardwise EduConsult by Echelon CBT Center, back to top">
+      <svg class="emblem" aria-hidden="true" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="11" fill="url(#eg)"/>
+        <defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C5A4E"/><stop offset="1" stop-color="#0C2B26"/></linearGradient></defs>
+        <g fill="none" stroke="#8FB8AA" stroke-width="2"><circle cx="11" cy="15" r="3.2"/><circle cx="17.7" cy="15" r="3.2"/><circle cx="31" cy="15" r="3.2"/><circle cx="17.7" cy="25" r="3.2"/><circle cx="24.3" cy="25" r="3.2"/><circle cx="31" cy="25" r="3.2"/></g>
+        <g fill="#F3C94B"><circle cx="24.3" cy="15" r="3.6"/><circle cx="11" cy="25" r="3.6"/></g>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">Wardwise <span class="brand-sub">EduConsult</span></span>
+        <span class="brand-by">by Echelon CBT Center</span>
+      </span>
     </a>
     <a class="bar-cta" href="#register">Register</a>
   </header>
@@ -29,11 +40,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="stage stage-hero" id="stage-hero" aria-hidden="true"></div>
       <div class="hero-copy">
+        <p class="badge"><span class="badge-dot" aria-hidden="true">UTME</span>Free help for JAMB candidates</p>
         <h1 id="hero-title" class="hero-title">
           <span class="hero-line">I want to study</span>
           <span class="cycle-wrap"><span class="cycle" id="cycle">Medicine</span></span>
         </h1>
-        <p class="lede">Tell us the course you want. We'll guide you on WhatsApp: the subjects you need, cut-off marks and the universities that offer it.</p>
+        <p class="lede">Writing JAMB? Tell us the course you want. We'll show you the usual JAMB subjects and guide you on WhatsApp: cut-off marks and the universities that offer it.</p>
         <div class="hero-actions">
           <a class="cta" href="#register">Register free</a>
           <a class="text-link" href="#faculties">Browse the courses</a>
@@ -50,6 +62,43 @@
       <div class="ribbon-row" id="ribbon-1"></div>
       <div class="ribbon-row ribbon-rev" id="ribbon-2"></div>
     </div>
+
+    <section class="cbt-sec" aria-labelledby="cbt-title">
+      <div class="section-head">
+        <h2 id="cbt-title">Your UTME at a glance</h2>
+        <p>JAMB's exam is taken on a computer. Here's what it usually looks like. Pick your course and your four subjects appear on this screen.</p>
+      </div>
+      <div class="cbt-wrap">
+        <div class="cbt" id="cbt">
+          <div class="cbt-top">
+            <span class="cbt-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="cbt-label">UTME: Computer Based Test</span>
+            <span class="cbt-timer" id="cbt-timer" aria-hidden="true">02:00:00</span>
+          </div>
+          <div class="cbt-body">
+            <div class="cbt-subjects">
+              <p class="cbt-h" id="cbt-for">Your four subjects</p>
+              <ul class="cbt-list" id="cbt-list">
+                <li class="fixed"><span>Use of English</span><small>60 questions, always required</small></li>
+                <li class="empty"><span>Subject 2</span><small>40 questions</small></li>
+                <li class="empty"><span>Subject 3</span><small>40 questions</small></li>
+                <li class="empty"><span>Subject 4</span><small>40 questions</small></li>
+              </ul>
+              <a class="cbt-link" href="#register">Pick your course</a>
+            </div>
+            <div class="cbt-side">
+              <dl class="cbt-stats">
+                <div><dt>Questions</dt><dd>180</dd></div>
+                <div><dt>Time</dt><dd>2 hrs</dd></div>
+                <div><dt>Top score</dt><dd>400</dd></div>
+              </dl>
+              <div class="cbt-grid" id="cbt-grid" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <p class="cbt-note">Based on the usual UTME format. Always check JAMB's official guidance for your exam year.</p>
+      </div>
+    </section>
 
     <section class="library" id="faculties" aria-labelledby="fac-title">
       <div class="library-inner">
@@ -159,12 +208,16 @@
     </section>
   </main>
 
-  <footer class="foot">© <span id="year"></span> Wardwise EduConsult</footer>
+  <footer class="foot">
+    <p class="foot-brand"><strong>Wardwise EduConsult</strong> is a free guidance initiative of <strong>Echelon CBT Center</strong> for students writing JAMB UTME.</p>
+    <p class="foot-note">We are an independent guide and are not affiliated with JAMB (the Joint Admissions and Matriculation Board). For official information, visit jamb.gov.ng.</p>
+    <p class="foot-copy">© <span id="year"></span> Echelon CBT Center</p>
+  </footer>
 
-  <script src="config.js?v=5"></script>
-  <script src="courses.js?v=5"></script>
-  <script src="jamb.js?v=5"></script>
-  <script src="app.js?v=5"></script>
-  <script type="module" src="scene.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="courses.js?v=6"></script>
+  <script src="jamb.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script type="module" src="scene.js?v=6"></script>
 </body>
 </html>

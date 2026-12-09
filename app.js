@@ -35,6 +35,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function highlight(text, q) {
     if (!q) return escapeHtml(text);
     var i = text.toLowerCase().indexOf(q.toLowerCase());
@@ -46,11 +47,24 @@
     var q = courseIn.value.trim();
     if (selected && q === selected.course) q = "";   // show the full list when reopening
     var lower = q.toLowerCase();
+    var nq = norm(q);
+    var aliases = window.COURSE_ALIASES || {};
     shown = ALL.filter(function (o) {
-      return !lower || o.course.toLowerCase().indexOf(lower) >= 0 || o.faculty.toLowerCase().indexOf(lower) >= 0;
+      if (!nq) return true;
+      if (nq.length <= 2) {   // very short: whole short names (AI, IT) or the start of a word only
+        return (aliases[o.course] || []).indexOf(nq) >= 0 ||
+          o.course.toLowerCase().split(/[^a-z]+/).some(function (w) { return w.indexOf(nq) === 0; });
+      }
+      if (norm(o.course).indexOf(nq) >= 0 || norm(o.faculty).indexOf(nq) >= 0) return true;
+      return nq.length >= 2 && (aliases[o.course] || []).some(function (a) { return a.indexOf(nq) === 0; });
     });
     if (lower && shown.every(function (o) { return o.course !== NOT_SURE; })) {
       shown.push(ALL[0]);   // "not sure" always reachable
+    }
+    // Course not on the list? Let them use exactly what they typed.
+    var typed = q.replace(/\s+/g, " ").trim();
+    if (typed.length >= 3 && !ALL.some(function (o) { return norm(o.course) === nq; })) {
+      shown.push({ course: typed, faculty: "Not on the list?", custom: true });
     }
     var html = "", lastFaculty = null;
     if (!shown.length) html = '<div class="none">No course matches that.</div>';
@@ -61,7 +75,8 @@
         lastFaculty = o.faculty;
       }
       var isChosen = selected && selected.course === o.course;
-      html += '<div class="opt' + (isChosen ? " chosen" : "") + '" role="option" id="opt-' + i + '" data-i="' + i + '" aria-selected="false">' + highlight(o.course, q) + "</div>";
+      var label = o.custom ? 'Use “' + escapeHtml(o.course) + '” as my course' : highlight(o.course, q);
+      html += '<div class="opt' + (isChosen ? " chosen" : "") + (o.custom ? " opt-custom" : "") + '" role="option" id="opt-' + i + '" data-i="' + i + '" aria-selected="false">' + label + "</div>";
     });
     if (lastFaculty !== null) html += "</div>";
     list.innerHTML = html;
@@ -94,6 +109,7 @@
   }
   function choose(i) {
     selected = shown[i];
+    if (selected.custom) selected = { course: selected.course, faculty: "Other", custom: true };
     courseIn.value = selected.course;
     setSentence(selected.course === NOT_SURE ? "something great" : selected.course);
     clearError(courseIn, "course-err");
@@ -119,6 +135,20 @@
     }
     jambBox.innerHTML = html;
     jambBox.hidden = false;
+    updateCbt();
+  }
+
+  // The CBT screen shows the chosen course's subjects
+  function updateCbt() {
+    var subs = jambList();
+    var items = ['<li class="fixed"><span>Use of English</span><small>60 questions, always required</small></li>'];
+    for (var k = 0; k < 3; k++) {
+      if (subs) items.push('<li class="filled" style="--d:' + (k * 90) + 'ms"><span>' + escapeHtml(subs[k]) + "</span><small>40 questions</small></li>");
+      else items.push('<li class="empty"><span>' + (selected && selected.course !== NOT_SURE ? "Adviser confirms" : "Subject " + (k + 2)) + "</span><small>40 questions</small></li>");
+    }
+    $("cbt-list").innerHTML = items.join("");
+    $("cbt-for").textContent = selected && selected.course !== NOT_SURE ? "Usual subjects for " + selected.course : "Your four subjects";
+    $("cbt").classList.toggle("has-course", !!subs);
   }
 
   courseIn.addEventListener("focus", open);
@@ -312,6 +342,35 @@
   }
 
   $("faculty-count").textContent = window.COURSE_GROUPS.length - 1;
+
+  // CBT screen: question navigator, a gently ticking timer, and a tilt that settles as it scrolls into view
+  (function () {
+    var grid = $("cbt-grid"), cells = "";
+    for (var n = 1; n <= 40; n++) {
+      var state = n < 23 ? (n % 7 === 0 ? "flag" : "done") : n === 23 ? "now" : "";
+      cells += '<span class="' + state + '">' + n + "</span>";
+    }
+    grid.innerHTML = cells;
+    var cbt = $("cbt"), timer = $("cbt-timer"), left = 2 * 3600, visible = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(cbt);
+    }
+    if (!reduceMotion) {
+      setInterval(function () {
+        if (!visible) return;
+        left = left > 0 ? left - 1 : 2 * 3600;
+        var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+        timer.textContent = "0" + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }, 1000);
+      var tilt = function () {
+        var r = cbt.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight * 0.7)));
+        cbt.style.setProperty("--tilt", ((1 - p) * 18).toFixed(2) + "deg");
+      };
+      window.addEventListener("scroll", function () { requestAnimationFrame(tilt); }, { passive: true });
+      tilt();
+    }
+  })();
 
   // Course ribbon: two rows of course names drifting in opposite directions
   (function () {
