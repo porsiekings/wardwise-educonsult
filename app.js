@@ -343,6 +343,45 @@
 
   $("faculty-count").textContent = window.COURSE_GROUPS.length - 1;
 
+  // Countdown to JAMB's 2027 UTME deadlines
+  (function () {
+    var D = window.JAMB_DATES;
+    var box = $("countdown");
+    if (!D) { box.hidden = true; return; }
+    var epin = new Date(D.epinClose).getTime(), reg = new Date(D.regClose).getTime();
+    var note = $("cd-note"), title = $("cd-title");
+    var source = ' <a href="https://www.jamb.gov.ng" target="_blank" rel="noopener">Check jamb.gov.ng</a> for any changes.';
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var lastPhase = "";
+    function tick() {
+      var now = Date.now(), target, phase;
+      if (now < epin) { target = epin; phase = "epin"; }
+      else if (now < reg) { target = reg; phase = "reg"; }
+      else { phase = "closed"; }
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        box.classList.toggle("closed", phase === "closed");
+        if (phase === "epin") {
+          title.textContent = "Time left to buy your JAMB ePIN";
+          note.innerHTML = "ePIN sales end " + D.epinLabel + ". Registration closes " + D.regLabel + ". UTME: " + D.utmeLabel + "." + source;
+        } else if (phase === "reg") {
+          title.textContent = "JAMB registration closes in";
+          note.innerHTML = "Registration closes " + D.regLabel + ". UTME: " + D.utmeLabel + "." + source;
+        } else {
+          title.textContent = "2027 UTME registration has closed";
+          note.innerHTML = "UTME: " + D.utmeLabel + ". Register with us anyway: we'll guide you for the exam and admission." + source;
+        }
+      }
+      if (phase === "closed") return;
+      var left = Math.max(0, Math.floor((target - now) / 1000));
+      var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+      $("cd-d").textContent = pad(d); $("cd-h").textContent = pad(h); $("cd-m").textContent = pad(m); $("cd-s").textContent = pad(s);
+      $("cd-sr").textContent = d + " days, " + h + " hours and " + m + " minutes left.";
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+
   // CBT screen: question navigator, a gently ticking timer, and a tilt that settles as it scrolls into view
   (function () {
     var grid = $("cbt-grid"), cells = "";

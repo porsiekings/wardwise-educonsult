@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div class="atmo" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -46,6 +46,17 @@
           <span class="cycle-wrap"><span class="cycle" id="cycle">Medicine</span></span>
         </h1>
         <p class="lede">Writing JAMB? Tell us the course you want. We'll show you the usual JAMB subjects and guide you on WhatsApp: cut-off marks and the universities that offer it.</p>
+        <div class="countdown" id="countdown">
+          <p class="cd-title" id="cd-title">Time left to buy your JAMB ePIN</p>
+          <div class="cd-boxes" aria-hidden="true">
+            <div><span id="cd-d">00</span><small>days</small></div>
+            <div><span id="cd-h">00</span><small>hours</small></div>
+            <div><span id="cd-m">00</span><small>mins</small></div>
+            <div><span id="cd-s">00</span><small>secs</small></div>
+          </div>
+          <p class="sr-only" id="cd-sr"></p>
+          <p class="cd-note" id="cd-note"></p>
+        </div>
         <div class="hero-actions">
           <a class="cta" href="#register">Register free</a>
           <a class="text-link" href="#faculties">Browse the courses</a>
@@ -214,10 +225,10 @@
     <p class="foot-copy">© <span id="year"></span> Echelon CBT Center</p>
   </footer>
 
-  <script src="config.js?v=6"></script>
-  <script src="courses.js?v=6"></script>
-  <script src="jamb.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script type="module" src="scene.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="courses.js?v=7"></script>
+  <script src="jamb.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script type="module" src="scene.js?v=7"></script>
 </body>
 </html>
